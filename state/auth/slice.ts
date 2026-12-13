@@ -10,6 +10,7 @@ import {
   BusinessFormDetailsState,
   FormAction,
 } from './auth.types'
+import { stopGeofencing } from '@/utils/task_manager'
 
 export const createAuthSlice: StateCreator<AuthState, [], [], AuthState> = (
   set,
@@ -24,6 +25,8 @@ export const createAuthSlice: StateCreator<AuthState, [], [], AuthState> = (
       const response = await AuthenticatedAPI.get(API_ENDPOINTS.auth.profile)
 
       set({ user: response.data.data, isAuthenticated: true })
+
+      return response.data.data
     } catch (error) {
       throw error
     }
@@ -48,7 +51,8 @@ export const createAuthSlice: StateCreator<AuthState, [], [], AuthState> = (
       }
     })
   },
-  logout: () => {
+  logout: async () => {
+    await stopGeofencing()
     set({ isAuthenticated: false, user: undefined })
     queryClient.clear()
   },

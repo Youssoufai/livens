@@ -3,7 +3,6 @@ import AppStorage from '@/utils/storage'
 import { STORE_KEYS } from '@/constants'
 import { getPushSubscriptionId } from '@/lib/onesignal'
 import { storePreference } from '@/modules/profile/profile.handlers'
-import { catchErr } from '@/utils/error-handlers'
 
 import { AuthenticatedAPI } from '..'
 import {
@@ -109,39 +108,26 @@ export const registerForPushNoft = async (
   storage: AppStorage,
   endpoint: string,
   userId: string
-) => {
-  try {
-    const storedPreference = storage.getItem<'string'>(
-      `${STORE_KEYS.preference}_${userId}`
-    )
-    const preference: UserPreference = storedPreference
-      ? JSON.parse(storedPreference)
-      : {}
+): Promise<boolean> => {
+  const preferenceKey = `${STORE_KEYS.preference}_${userId}`
+  const storedPreference = storage.getItem<'string'>(preferenceKey)
+  const preference: Partial<UserPreference> = storedPreference
+    ? JSON.parse(storedPreference)
+    : {}
 
-    if (typeof preference?.pushEnabled !== undefined) return
+  if (preference.pushEnabled === true) return true
 
-    const pushTokenKey = `${STORE_KEYS.pushToken}_${userId}`
-    const storedPushToken = storage.getItem<'string'>(pushTokenKey)
+  const pushTokenKey = `${STORE_KEYS.pushToken}_${userId}`
+  const pushId =
+    storage.getItem<'string'>(pushTokenKey) ?? (await getPushSubscriptionId())
+  if (!pushId) return false
 
-    let pushId: string | null = null
+  const payload: { device_token: string } = { device_token: pushId }
 
-    if (storedPushToken) {
-      pushId = storedPushToken
-    } else {
-      pushId = await getPushSubscriptionId()
-    }
-
-    if (!pushId) return
-
-    const payload: { device_token: string } = { device_token: pushId }
-
-    await AuthenticatedAPI.post(endpoint, payload)
-
-    storage.setItem(pushTokenKey, pushId)
-    storePreference(storage, { key: 'pushEnabled', value: true }, userId)
-  } catch (error) {
-    catchErr(error)
-  }
+  await AuthenticatedAPI.post(endpoint, payload)
+  storage.setItem(pushTokenKey, pushId)
+  storePreference(storage, { key: 'pushEnabled', value: true }, userId)
+  return true
 }
 
 export const checkActivityPresence = async (isActive: boolean) => {

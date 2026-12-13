@@ -228,7 +228,7 @@ export interface RadioGroupProps {
 
 export interface AppleAuthButtonProps {
   type: AppleAuthenticationButtonType
-  onLogin: (token: string, hasLocation: boolean) => Promise<void>
+  onLogin: (token: string, hasLocation: boolean, rememberMe?: boolean) => Promise<void>
 }
 
 export type AppleErrorType = {

@@ -7,6 +7,7 @@ import ForumIcon from '@/assets/icons/forum.svg'
 import { generateArray } from '@/utils/generator'
 import BrowseRequestCardSkeleton from '@/components/placeholder/browse-request-card-skeleton'
 import { pusherService } from '@/lib/pusher'
+import { queryClient } from '@/services'
 
 import BrowseRequestCard from './browse-request-card'
 import EmptyState from './empty-state'
@@ -31,6 +32,9 @@ const BrowseRequestList = ({
         (data: { request: RequestData }) => {
           if (typeof data === 'string') return
           onAddRequestToCache?.(data.request)
+          void queryClient.invalidateQueries({
+            queryKey: ['browse-requests'],
+          })
         }
       )
     }

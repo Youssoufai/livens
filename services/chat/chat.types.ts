@@ -39,7 +39,7 @@ export type Message = {
 export type UserPresence = {
   user_id: string
   name: string
-  is_active: 1 | 0
+  is_active: boolean
 }
 
 export type GetMessagesResponseType = Message[]

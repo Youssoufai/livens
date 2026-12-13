@@ -7,6 +7,8 @@ const ENCRYPTION_KEY_STORE_ID = 'mmkv_encryption_key'
 let _mmkv: MMKV | null = null
 
 export async function initStorage(): Promise<void> {
+  if (_mmkv) return
+
   let encryptionKey = await SecureStore.getItemAsync(ENCRYPTION_KEY_STORE_ID)
 
   if (!encryptionKey) {

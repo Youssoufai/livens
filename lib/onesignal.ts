@@ -1,22 +1,12 @@
 import { OneSignal } from 'react-native-onesignal'
 
-export const getPushSubscriptionId = async () => {
-  try {
-    const alreadyGranted = await OneSignal.Notifications.getPermissionAsync()
+export const getPushSubscriptionId = async (): Promise<string | null> => {
+  const alreadyGranted = await OneSignal.Notifications.getPermissionAsync()
 
-    let isGranted = false
+  const isGranted =
+    alreadyGranted || (await OneSignal.Notifications.requestPermission(true))
 
-    if (alreadyGranted) {
-      isGranted = true
-    } else {
-      isGranted = await OneSignal.Notifications.requestPermission(true)
-    }
+  if (!isGranted) return null
 
-    if (!isGranted) throw Error('Permission denied')
-
-    const id = await OneSignal.User.pushSubscription.getIdAsync()
-    return id
-  } catch (error) {
-    throw error
-  }
+  return OneSignal.User.pushSubscription.getIdAsync()
 }

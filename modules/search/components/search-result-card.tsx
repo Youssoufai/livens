@@ -48,11 +48,11 @@ const SearchResultCard = ({
         {description}
       </Text>
 
-      {location ? (
+      {/* {location ? (
         <Text size={12} lineHeight={16} color="grey-300">
           Request location: {location}
         </Text>
-      ) : null}
+      ) : null} */}
 
       {responderName ? (
         <View style={styles.responsePreview}>

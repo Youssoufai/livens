@@ -1,7 +1,7 @@
 import * as Location from 'expo-location'
 import { useEffect, useMemo, useState } from 'react'
 
-export default function useGetLocation() {
+export default function useGetLocation(needsBackground?: boolean) {
   const [currentLocation, setCurrentLocation] =
     useState<Location.LocationObject>()
   const [address, setAddress] = useState<Location.LocationGeocodedAddress>()
@@ -23,7 +23,15 @@ export default function useGetLocation() {
         isGranted = status === 'granted'
 
         if (!isGranted) {
-          throw Error('Location permission was denied')
+          throw Error('Foreground Location permission was denied')
+        }
+      }
+
+      if(needsBackground) {
+        const backgroundPermission = await Location.getBackgroundPermissionsAsync()
+
+        if(!backgroundPermission.granted) {
+          throw Error('Background Location permission was denied')
         }
       }
 

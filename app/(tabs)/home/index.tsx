@@ -10,16 +10,23 @@ import { COLORS } from '@/constants/theme'
 import { showToastMessage } from '@/components/notification'
 import { catchErr } from '@/utils/error-handlers'
 import SearchModal from '@/components/search-modal'
+import BackgroundLocationDisclosure from '@/components/background-location-disclosure'
 import { API_ENDPOINTS } from '@/constants/endpoints'
 import { useBoundStore } from '@/state'
-import { grantLocationPermission } from '@/utils/resolver'
 import { registerForPushNoft } from '@/services/profile'
 import AppStorage from '@/utils/storage'
 import { STORE_KEYS } from '@/constants'
 import { Coordinates } from '@/services/services.type'
+import { storePreference } from '@/modules/profile/profile.handlers'
+import {
+  requestGeofencingPermissions,
+  setupGeofencing,
+} from '@/utils/task_manager'
 
 export default function SearchScreen() {
   const [searchQuery, setSearchQuery] = useState('')
+  const [isLocationDisclosureVisible, setIsLocationDisclosureVisible] =
+    useState(false)
 
   const router = useRouter()
 
@@ -68,29 +75,115 @@ export default function SearchScreen() {
       JSON.stringify(coordinates)
     )
     hasSetCoords.current = true
+  }, [userId, userLatitude, userLongitude])
+
+  useEffect(() => {
+    let storedUserId = storage.getItem<'string'>(STORE_KEYS.userId)
+
+    if (storedUserId) return
+
+    if (!userId) return
+
+    storage.setItem(STORE_KEYS.userId, userId)
+  }, [userId])
+
+  useEffect(() => {
+    if (!userId) return
 
     const preferenceKey = `${STORE_KEYS.preference}_${userId}`
     const storedPreference = storage.getItem<'string'>(preferenceKey)
     const preference = storedPreference
       ? (JSON.parse(storedPreference) as Partial<UserPreference>)
       : {}
-
-    if (typeof preference.autoLocation !== 'undefined') return
-
-    storage.setItem(
-      preferenceKey,
-      JSON.stringify({ ...preference, autoLocation: true })
+    const disclosureKey = `${STORE_KEYS.backgroundLocationDisclosure}_${userId}`
+    const hasDisclosureConsent = storage.getItem<'boolean'>(
+      disclosureKey,
+      'boolean'
     )
-  }, [userId, userLatitude, userLongitude])
+    const shouldShowLocationDisclosure =
+      !hasDisclosureConsent && preference.autoLocation !== false
 
-  useEffect(() => {
-    grantLocationPermission()
-  }, [])
+    const initializePreferences = async () => {
+      if (typeof preference.pushEnabled === 'undefined') {
+        try {
+          const registered = await registerForPushNoft(
+            storage,
+            API_ENDPOINTS.profile.notification,
+            userId
+          )
+          if (!registered) {
+            storePreference(
+              storage,
+              { key: 'pushEnabled', value: false },
+              userId
+            )
+          }
+        } catch (error) {
+          storePreference(
+            storage,
+            { key: 'pushEnabled', value: false },
+            userId
+          )
+          showToastMessage(
+            catchErr(error).message ?? 'Failed to register for notifications',
+            'error'
+          )
+        }
+      }
 
-  useEffect(() => {
-    if (!userId) return
-    registerForPushNoft(storage, API_ENDPOINTS.profile.notification, userId)
+      if (shouldShowLocationDisclosure) {
+        setIsLocationDisclosureVisible(true)
+      }
+    }
+
+    void initializePreferences()
   }, [userId])
+
+  const handleLocationDisclosureAgree = async () => {
+    if (!userId) return
+
+    setIsLocationDisclosureVisible(false)
+
+    try {
+      const permissionsGranted = await requestGeofencingPermissions()
+      if (!permissionsGranted) {
+        storePreference(
+          storage,
+          { key: 'autoLocation', value: false },
+          userId
+        )
+        return
+      }
+
+      storage.setItem(
+        `${STORE_KEYS.backgroundLocationDisclosure}_${userId}`,
+        true
+      )
+      storePreference(storage, { key: 'autoLocation', value: true }, userId)
+
+      const isTrackingEnabled = await setupGeofencing(userId)
+      if (!isTrackingEnabled) {
+        storePreference(
+          storage,
+          { key: 'autoLocation', value: false },
+          userId
+        )
+      }
+    } catch (error) {
+      storePreference(storage, { key: 'autoLocation', value: false }, userId)
+      showToastMessage(
+        catchErr(error).message ?? 'Failed to enable location updates',
+        'error'
+      )
+    }
+  }
+
+  const handleLocationDisclosureNotNow = () => {
+    if (userId) {
+      storePreference(storage, { key: 'autoLocation', value: false }, userId)
+    }
+    setIsLocationDisclosureVisible(false)
+  }
 
   const headerImage = (
     <View style={styles.headerText}>
@@ -112,56 +205,63 @@ export default function SearchScreen() {
   }, [])
 
   return (
-    <ImageBackground
-      source={require('@/assets/images/search.png')}
-      style={styles.hero}
-      imageStyle={{ height: 336 }}
-      resizeMode="cover"
-    >
-      <ParallaxScrollView
-        headerImage={headerImage}
-        headerheight={316}
-        backgroundColor="transparent"
-        contentBackgroundColor="white"
+    <>
+      <ImageBackground
+        source={require('@/assets/images/search.png')}
+        style={styles.hero}
+        imageStyle={{ height: 336 }}
+        resizeMode="cover"
       >
-        <View style={styles.main}>
-          <SearchModal />
+        <ParallaxScrollView
+          headerImage={headerImage}
+          headerheight={316}
+          backgroundColor="transparent"
+          contentBackgroundColor="white"
+        >
+          <View style={styles.main}>
+            <SearchModal />
 
-          <View>
-            <Text
-              size={20}
-              lineHeight={24}
-              weight={600}
-              color="black"
-              style={styles.sectionTitle}
-            >
-              Get started with Livelens
-            </Text>
-            <Text
-              size={14}
-              lineHeight={20}
-              color="grey-400"
-              style={styles.sectionDesc}
-            >
-              You can also start on your own and choose one of these options
-              later.
-            </Text>
-          </View>
+            <View>
+              <Text
+                size={20}
+                lineHeight={24}
+                weight={600}
+                color="black"
+                style={styles.sectionTitle}
+              >
+                Get started with Livelens
+              </Text>
+              <Text
+                size={14}
+                lineHeight={20}
+                color="grey-400"
+                style={styles.sectionDesc}
+              >
+                You can also start on your own and choose one of these options
+                later.
+              </Text>
+            </View>
 
-          <View style={styles.optionsRow}>
-            {HOME_OPTIONS.map((option, index) => (
-              <ActionRow
-                key={`${option.title}_${index}`}
-                title={option.title}
-                description={option.description}
-                link={option.link}
-                icon={option.icon}
-              />
-            ))}
+            <View style={styles.optionsRow}>
+              {HOME_OPTIONS.map((option, index) => (
+                <ActionRow
+                  key={`${option.title}_${index}`}
+                  title={option.title}
+                  description={option.description}
+                  link={option.link}
+                  icon={option.icon}
+                />
+              ))}
+            </View>
           </View>
-        </View>
-      </ParallaxScrollView>
-    </ImageBackground>
+        </ParallaxScrollView>
+      </ImageBackground>
+      <BackgroundLocationDisclosure
+        visible={isLocationDisclosureVisible}
+        onAgree={handleLocationDisclosureAgree}
+        onNotNow={handleLocationDisclosureNotNow}
+      />
+    </>
   )
 }
 

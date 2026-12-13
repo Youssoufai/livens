@@ -64,7 +64,7 @@ const SearchResult = () => {
   const hasSearched = !!variables
   const showEmpty = hasSearched && !isLoading && rawResults?.length === 0
   const locationTitle =
-    rawResults?.[0]?.location ?? variables?.location?.formattedAddress ?? ''
+    variables?.location?.formattedAddress ?? rawResults?.[0]?.location ?? ''
 
   const filteredResults = useMemo<SearchResultItem[]>(() => {
     if (!rawResults?.length) return []
@@ -128,6 +128,10 @@ const SearchResult = () => {
             placeholder="Search places and areas around you"
             onLocation={handleLocation}
             inputContainerStyle={styles.searchInput}
+            defaultValue={
+              searchedLocation?.formattedAddress ??
+              parsedLocation?.formattedAddress
+            }
           />
         </View>
 

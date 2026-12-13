@@ -17,7 +17,6 @@ export function useAuthGuard() {
   const clearUserPresence = async () => {
     try {
       storage.removeItem(STORE_KEYS.token)
-      storage.removeItem(STORE_KEYS.userId)
 
       return true
     } catch (err) {

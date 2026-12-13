@@ -52,7 +52,7 @@ export const getLocalGovernment = async (state: string) => {
   }
 }
 
-const getStraightLineDistance = (
+export const getStraightLineDistance = (
   origin: Coordinates,
   destination: Coordinates
 ) => {

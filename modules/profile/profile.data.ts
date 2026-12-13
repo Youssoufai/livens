@@ -75,6 +75,11 @@ export const FAQ_DATA: FaqSection[] = [
           'Yes. Go to the Requests tab, open your request, and tap the edit or cancel option before it is accepted.',
       },
       {
+        question: 'How do I respond to a request?',
+        answer:
+          'Open the Requests tab, choose an available request, review its details, and tap "Offer to help" to send your response. Once your offer has been accepted, head over to your on-going request to fulfil the request.',
+      },
+      {
         question: 'How do I choose who fulfills my request?',
         answer:
           'After posting a request, you will see a list of responders. You can review their profiles and approve the one you prefer.',

@@ -8,7 +8,7 @@ export default (ctx: ConfigContext): ExpoConfig => {
     ...config,
     name: 'Livelens',
     slug: 'livelens',
-    version: '1.0.3',
+    version: '1.1.2',
     orientation: 'portrait',
     icon: './assets/images/app-icon.png',
     splash: {
@@ -33,7 +33,9 @@ export default (ctx: ConfigContext): ExpoConfig => {
           'Allow $(PRODUCT_NAME) to save photos and videos to your library so you can keep a copy of images you upload or download in the app.',
         NSLocationWhenInUseUsageDescription:
           'Allow $(PRODUCT_NAME) to access your location while you use the app so we can find nearby services and show your current address when you submit a request, such as locating a nearby provider.',
-        UIBackgroundModes: ['remote-notification'],
+        NSLocationAlwaysAndWhenInUseUsageDescription:
+          'Allow $(PRODUCT_NAME) to collect your location in the background, even when you are not using the app, to update your profile location when you leave your saved area and show nearby service requests.',
+        UIBackgroundModes: ['remote-notification', 'location'],
       },
       entitlements: {
         'aps-environment':
@@ -47,6 +49,9 @@ export default (ctx: ConfigContext): ExpoConfig => {
       permissions: [
         'android.permission.CAMERA',
         'android.permission.RECORD_AUDIO',
+        'android.permission.ACCESS_COARSE_LOCATION',
+        'android.permission.ACCESS_FINE_LOCATION',
+        'android.permission.ACCESS_BACKGROUND_LOCATION',
       ],
       blockedPermissions: [
         'android.permission.READ_MEDIA_IMAGES',
@@ -59,6 +64,7 @@ export default (ctx: ConfigContext): ExpoConfig => {
       googleServicesFile: './assets/json/google-services.json',
     },
     plugins: [
+      './plugins/withIosDeploymentTarget',
       withOneSignal({
         mode:
           process.env.EXPO_PUBLIC_ENVIRONMENT === 'development'
@@ -92,6 +98,15 @@ export default (ctx: ConfigContext): ExpoConfig => {
             enableProguardInReleaseBuilds: true,
             extraProguardRules: '-dontwarn org.slf4j.impl.StaticLoggerBinder',
           },
+        },
+      ],
+      [
+        'expo-location',
+        {
+          locationAlwaysAndWhenInUsePermission:
+            'Allow $(PRODUCT_NAME) to collect your location in the background to update your profile location when you leave your saved area and show nearby service requests.',
+          isIosBackgroundLocationEnabled: true,
+          isAndroidBackgroundLocationEnabled: true,
         },
       ],
       [

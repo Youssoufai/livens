@@ -22,6 +22,8 @@ export const useGetBrowseRequestsQuery = (type: string) =>
     queryKey: ['browse-requests'],
     queryFn: getBrowseRequests,
     enabled: type === REQUESTS_TABS[0].value.toString(),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   })
 
 export const useGetRequestsQuery = (type: string) => {

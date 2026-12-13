@@ -24,4 +24,5 @@ export const STORE_KEYS = {
   pushToken: 'livens_push_token',
   rememberMe: 'livens_remember_me',
   auto_location: 'livelens_auto_location',
+  backgroundLocationDisclosure: 'livens_background_location_disclosure_v2',
 }

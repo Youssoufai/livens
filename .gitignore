@@ -19,6 +19,7 @@ expo-env.d.ts
 *.mobileprovision
 
 .claude
+.vscode
 
 # Metro
 .metro-health-check*
@@ -45,4 +46,6 @@ app-example
 /ios
 /android
 eas.json
-assets/json/livelens-89079-firebase-adminsdk-fbsvc-258f0f7c96.json
+assets/json/*firebase-adminsdk*.json
+assets/json/*service-account*.json
+assets/json/livelens-publisher.json

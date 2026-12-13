@@ -11,6 +11,7 @@ import { getResolvedAvataUri } from '@/utils/resolver'
 import { COLORS } from '@/constants/theme'
 import { pusherService } from '@/lib/pusher'
 import { UserPresence } from '@/services/chat/chat.types'
+import { formatTimeAgo } from '@/utils/format'
 
 import { ChatHeaderProps } from '../chat.types'
 
@@ -40,7 +41,7 @@ const ChatHeader = ({ receiverId }: ChatHeaderProps) => {
     const subscribeUserStatus = async () => {
       await pusherService.subscribe(channel, (data: UserPresence) => {
         if (typeof data === 'string') return
-        setIsActive(data.is_active === 1)
+        setIsActive(data.is_active)
       })
     }
 
@@ -53,11 +54,7 @@ const ChatHeader = ({ receiverId }: ChatHeaderProps) => {
 
   useEffect(() => {
     getReceiver()
-
-    console.log('whyyy')
   }, [getReceiver, isActive])
-
-  const lastSeen = receiver?.last_seen ? new Date(receiver.last_seen) : null
 
   return (
     <View style={styles.header}>
@@ -77,8 +74,8 @@ const ChatHeader = ({ receiverId }: ChatHeaderProps) => {
         <Text size={12} color="grey-400">
           {isActive
             ? 'Online'
-            : lastSeen
-              ? format(lastSeen, 'hh:mm:ss')
+            : receiver?.last_seen
+              ? `Last seen ${formatTimeAgo(receiver.last_seen)}`
               : 'Offline'}
         </Text>
       </View>

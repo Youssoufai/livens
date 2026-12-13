@@ -46,7 +46,7 @@ const AppleAuthButton = ({ type, onLogin }: AppleAuthButtonProps) => {
 
       const data = await response.data
 
-      await onLogin(data.token, !!data?.user?.location)
+      await onLogin(data.token, !!data?.user?.location, true)
     } catch (e) {
       const error = e as Error | AppleErrorType
       let errorMsg = ''

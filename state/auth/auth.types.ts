@@ -4,7 +4,7 @@ export interface AuthState {
   user?: User
   error?: string
   loading: boolean
-  getUser: () => Promise<void>
+  getUser: () => Promise<User>
   updateBalance: (amount: number, type?: 'increase' | 'decrease') => void
   logout: VoidFunction
 }

@@ -63,7 +63,11 @@ export default function LoginScreen() {
         storage.setItem(STORE_KEYS.token, token)
       }
 
-      storage.setItem(STORE_KEYS.onboarding, OnboardingStatus.completed)
+      const onboardingStatus = storage.getItem<'string'>(STORE_KEYS.onboarding)
+
+      if (onboardingStatus !== OnboardingStatus.completed) {
+        storage.setItem(STORE_KEYS.onboarding, OnboardingStatus.completed)
+      }
 
       if (!hasLocation) {
         router.replace({
@@ -73,7 +77,9 @@ export default function LoginScreen() {
         return
       }
 
-      await getUser()
+      const user = await getUser()
+
+      storage.setItem(STORE_KEYS.userId, user.id)
 
       router.replace('/(tabs)/home')
     } catch (error) {
@@ -88,11 +94,7 @@ export default function LoginScreen() {
 
       if (!response?.token) return
 
-      await completeSignin(
-        response.token,
-        !!response?.user?.location,
-        rememberMeChecked
-      )
+      await completeSignin(response.token, !!response?.user?.location, true)
     } catch (error) {
     } finally {
       setIsLoadingGoogle(false)

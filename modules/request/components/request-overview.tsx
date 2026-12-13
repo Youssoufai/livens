@@ -54,7 +54,7 @@ const RequestOverview = ({ id }: { id: string }) => {
     [data?.latitude, data?.longitude]
   )
 
-  const locationDetails = useReverseGeoCoding(location)
+  const locationDetails = useReverseGeoCoding(location, !data?.location)
 
   const address = useMemo(
     () =>

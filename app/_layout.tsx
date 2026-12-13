@@ -26,6 +26,8 @@ import { envConfig } from '@/utils/config'
 import { pusherService } from '@/lib/pusher'
 import useOneSignalPushNotification from '@/hooks/use-one-signal-push'
 
+import '@/utils/task_manager'
+
 SplashScreen.preventAutoHideAsync()
 
 SplashScreen.setOptions({

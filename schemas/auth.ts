@@ -6,6 +6,7 @@ yupPassword(Yup)
 
 export const loginSchema = Yup.object({
   email: Yup.string()
+    .trim()
     .email('Invalid email address')
     .required('Email is required'),
   password: Yup.string()
